@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#242726" />
+  <meta name="description" content="TMT Calculator by Proteomics Lab Tools: free peptide labeling reagent volumes with adjustable TMT stock, solvent composition and quench conditions." />
+  <title>TMT Calculator | Proteomics Lab Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+
+    /* Proteomics Lab Tools / TMT Calculator. Editorial color-block palette. */
+    :root {
+      --cream:#E9DFCF;
+      --charcoal:#242726;
+      --sage:#5A635C;
+      --terracotta:#A44B37;
+      --gold:#C6A267;
+      --slate:#535A7A;
+      --paper:#F9F6F0;
+      --cream-dark:#DAD0BE;
+      --border:#D0C5B5;
+      --muted:#626660;
+      --white:#FFFDF8;
+      --danger:#9F3F30;
+      --font-heading:'Oswald','Arial Narrow','Liberation Sans Narrow',sans-serif;
+      --font-body:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    }
+    *, *::before, *::after {box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--cream);color:var(--charcoal);font:14px/1.55 var(--font-body);-webkit-font-smoothing:antialiased}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    a{color:var(--terracotta)}
+    .shell{max-width:1250px;margin:0 auto;padding:0 30px}
+    ::selection{background:var(--gold);color:var(--charcoal)}
+    :focus-visible{outline:3px solid var(--terracotta);outline-offset:3px}
+
+    /* Compact site identity */
+    .topbar{background:var(--cream);border-bottom:1px solid var(--border)}
+    .topbar-inner{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .site-identity{display:flex;align-items:center;gap:13px;color:var(--charcoal);text-decoration:none}
+    .site-identity strong{font:600 19px/1.1 var(--font-heading);letter-spacing:.015em}
+    .nav-link{text-decoration:none;display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.11em;font-weight:800;text-transform:uppercase;border-bottom:1px solid var(--terracotta);padding:7px 0;color:var(--charcoal)}
+    .nav-link:hover{color:var(--terracotta)}
+
+    /* Flat color-block hero; no gradients and no decorative pills. */
+    .hero{background:var(--charcoal);color:var(--cream)}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.9fr);gap:25px;align-items:stretch;min-height:220px}
+    .hero-copy{padding:29px 0 31px;align-self:center}
+    h1{font:600 clamp(48px,5.4vw,70px)/1.06 var(--font-heading);letter-spacing:-.015em;margin:0 0 12px;color:var(--cream)}
+    h1 .accent-word{color:var(--gold)}
+    .hero p{font-size:13px;line-height:1.65;color:#ECE4D9;margin:0;max-width:620px;font-weight:400}
+    .hero-art{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:stretch;padding:22px 0}
+    .hero-tile{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:15px 12px 14px;transition:transform .18s}
+    .hero-tile:nth-child(1){background:var(--gold);color:var(--charcoal)}
+    .hero-tile:nth-child(2){background:var(--sage);color:var(--cream)}
+    .hero-tile:nth-child(3){background:var(--terracotta);color:var(--white)}
+    .tile-top{font-size:9px;letter-spacing:.12em;font-weight:800;text-transform:uppercase;max-width:115px}
+    .tile-bottom{display:flex;flex-direction:column;gap:1px}
+    .tile-value{font:600 clamp(29px,3.2vw,42px)/1 var(--font-heading);letter-spacing:-.025em;overflow-wrap:anywhere}
+    .tile-unit{font-size:11px;font-weight:700;opacity:.92}
+
+    /* Workspace */
+    main{padding:32px 0 48px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);align-items:start;gap:18px}
+    .panel{background:var(--paper);border:1px solid var(--border);overflow:hidden}
+    .panel-heading{padding:19px 23px 18px;background:var(--cream);border-bottom:1px solid var(--border)}
+    .panel-heading h2,.results-top h2,.protocol h2,.reference h3{font:500 23px/1.2 var(--font-heading);text-transform:uppercase;letter-spacing:.012em;margin:0 0 7px}
+    .panel-heading p,.results-top p{font-size:12px;color:var(--sage);margin:0;line-height:1.6}
+    .panel-body{padding:21px 23px 23px}
+    .section-num{display:inline-block;color:var(--terracotta);margin-right:11px;font-weight:600}
+    .input-table{width:100%;border-collapse:collapse}
+    .input-table th{text-align:left;font-size:9px;letter-spacing:.115em;color:var(--sage);text-transform:uppercase;font-weight:800;padding:2px 8px 12px}
+    .input-table th:first-child,.input-table td:first-child{padding-left:0}
+    .input-table td{padding:12px 8px;border-top:1px solid var(--border);vertical-align:middle}
+    .input-table td:last-child{padding-right:0}
+    .input-table td:first-child{min-width:190px}
+    .name{font-size:12px;font-weight:700;line-height:1.4;display:block}
+    .help{display:block;color:#6B6F68;font-size:10px;line-height:1.55;margin-top:4px}
+    .field,.unit-select{border:1px solid #BEB7AA;border-radius:0;background:var(--white);padding:9px 10px;color:var(--charcoal);font-weight:700;outline:none;transition:border-color .15s,box-shadow .15s}
+    .field{width:100%;max-width:121px;font-variant-numeric:tabular-nums}
+    .field:focus,.unit-select:focus{border-color:var(--terracotta);box-shadow:inset 0 0 0 1px var(--terracotta)}
+    .unit{white-space:nowrap;font-size:11px;font-weight:700;color:var(--sage)}
+    .unit-select{width:100%;max-width:120px;cursor:pointer;font-size:12px}
+    .muted-card{background:var(--cream);padding:18px 18px 19px;margin-top:19px;border-left:5px solid var(--gold)}
+    .muted-card h3{font:500 18px/1.3 var(--font-heading);margin:0 0 13px;text-transform:uppercase}
+    .prep-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+    .mini-label{display:block;font-size:11px;color:var(--sage);font-weight:700;margin-bottom:6px}
+    .prep-row input{max-width:none}
+    .prep-output{color:var(--charcoal);font-size:12px;margin:13px 0 0;line-height:1.7}
+    .prep-output strong{color:var(--terracotta);font-weight:800}
+    .button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+    .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:10px 14px;min-height:39px;background:transparent;border:1px solid var(--charcoal);border-radius:0;color:var(--charcoal);font-size:11px;letter-spacing:.025em;font-weight:800;transition:background .15s,color .15s}
+    .btn:hover{background:var(--charcoal);color:var(--cream)}
+    .btn.primary{color:var(--white);background:var(--terracotta);border-color:var(--terracotta)}
+    .btn.primary:hover{background:var(--charcoal);border-color:var(--charcoal)}
+    .btn.dark{background:var(--charcoal);border-color:var(--charcoal);color:var(--cream)}
+    .btn.dark:hover{background:var(--slate);border-color:var(--slate)}
+    .advanced{margin-top:18px;padding-top:15px;border-top:1px solid var(--border)}
+    details summary{cursor:pointer;font-size:12px;color:var(--terracotta);font-weight:800}
+    .advanced-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:17px}
+    .advanced-grid .field,.advanced-grid .unit-select{max-width:none}
+    .edit-note{color:var(--sage);font-size:10px;margin:13px 0 0}
+
+    /* Results are intentionally stronger blocks than controls. */
+    .results{position:sticky;top:18px}
+    .results-top{padding:21px 22px 22px;background:var(--sage);color:var(--cream);border-bottom:8px solid var(--gold)}
+    .results-top h2{color:var(--cream)}
+    .results-top p{color:#E4E8DF}
+    .results-top .section-num{color:var(--gold)}
+    .status{display:inline-flex;align-items:center;gap:8px;margin-top:15px;padding:5px 9px;border:1px solid #D6E1D4;color:var(--cream);font-weight:700;font-size:10px;letter-spacing:.04em}
+    .status::before{content:' ';display:block;width:7px;height:7px;background:var(--gold)}
+    .status.bad{border-color:#F4C2B7;color:#FFE2DA}
+    .status.bad::before{background:#FFC3A5}
+    .metric{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:19px}
+    .metric>div{background:var(--gold);color:var(--charcoal);padding:14px 13px;min-width:0}
+    .metric>div:nth-child(2){background:var(--slate);color:var(--cream)}
+    .metric .label{display:block;font-size:10px;line-height:1.5;text-transform:uppercase;letter-spacing:.075em;font-weight:800}
+    .metric .value{font:600 clamp(26px,3vw,36px)/1.25 var(--font-heading);letter-spacing:-.025em;margin-top:7px;font-variant-numeric:tabular-nums}
+    .metric .value small{font:700 11px var(--font-body);letter-spacing:0}
+    .results-body{padding:21px 22px 24px}
+    .subhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
+    .subhead h3{font-size:12px;font-weight:800;margin:0}
+    .subhead span{font-size:10px;color:var(--sage)}
+    .volume-table{border-collapse:collapse;width:100%;font-size:12px}
+    .volume-table td{border-bottom:1px solid var(--border);padding:12px 5px}
+    .volume-table td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:13px;color:var(--charcoal);white-space:nowrap}
+    .volume-table tr.highlight td{background:var(--cream);font-weight:800;color:var(--charcoal)}
+    .volume-table tr.highlight td:first-child{padding-left:10px;border-left:4px solid var(--gold)}
+    .volume-table tr.highlight td:last-child{padding-right:9px}
+    .volume-table tr.quench td{color:var(--terracotta);font-weight:800}
+    .secondary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:18px}
+    .secondary-grid>div{background:var(--cream);border-top:3px solid var(--slate);padding:11px 8px;min-width:0}
+    .secondary-grid>div:nth-child(2){border-color:var(--terracotta)}
+    .secondary-grid>div:nth-child(3){border-color:var(--gold)}
+    .secondary-grid .s-label{font-size:9px;color:var(--sage);display:block;line-height:1.5}
+    .secondary-grid strong{display:block;font:600 19px/1.35 var(--font-heading);margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .alert{display:flex;gap:10px;align-items:flex-start;border-left:4px solid var(--gold);background:#F3E9D8;color:#615134;padding:11px 12px;margin-top:11px;font-size:11px;line-height:1.65}
+    .alert.bad{background:#F8E7E2;border-color:var(--terracotta);color:#853F2F}
+    .alert.good{background:#E5E9E2;border-color:var(--sage);color:var(--sage)}
+    .alert .mark{font-weight:800;font-size:14px}
+    #emptyState{display:none;padding:15px;background:#F7E5DE;color:#8C3B2D;border-left:4px solid var(--terracotta);font-size:12px}
+
+    /* Steps and citations */
+    .protocol,.reference{margin-top:19px}
+    .protocol .panel-body{padding:25px 27px 25px}
+    .protocol h2,.reference h3{font-size:24px;margin-bottom:19px}
+    .protocol h2::first-letter{color:var(--terracotta)}
+    .steps-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+    .step{display:flex;flex-direction:column;align-items:flex-start;gap:15px;padding:17px 15px;min-height:195px;border-top:6px solid var(--sage);background:var(--cream)}
+    .step:nth-child(2){border-top-color:var(--terracotta)}
+    .step:nth-child(3){border-top-color:var(--gold)}
+    .step:nth-child(4){border-top-color:var(--slate)}
+    .step:nth-child(5){border-top-color:var(--charcoal)}
+    .step-number{font:600 30px/1 var(--font-heading);color:var(--terracotta)}
+    .step:nth-child(3) .step-number,.step:nth-child(5) .step-number{color:var(--slate)}
+    .step p{margin:0;font-size:11px;line-height:1.75}
+    .step strong{font-weight:800;color:var(--charcoal)}
+    .footer-note{font-size:11px;line-height:1.75;color:var(--sage);margin:14px 0 0}
+    .reference{border-top:8px solid var(--slate)}
+    .reference .panel-body{padding:25px 27px}
+    .reference a{display:block;color:var(--terracotta);text-decoration:underline;text-decoration-color:#C9AF9F;text-underline-offset:3px;font-weight:700;font-size:12px;margin-top:12px}
+    .reference a:hover{text-decoration-color:var(--terracotta)}
+    .reference .ref-explainer{font-size:11px;color:var(--sage);line-height:1.8;margin:5px 0 13px;max-width:1000px}
+    .scientific-note{background:var(--cream);border-left:5px solid var(--terracotta);padding:14px 16px;font-size:11px;line-height:1.8;margin:17px 0;color:var(--charcoal)}
+    .author-footer{background:var(--charcoal);color:var(--cream);border-top:9px solid var(--terracotta)}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:24px;padding-bottom:27px}
+    .footer-kicker{font:500 19px/1 var(--font-heading);letter-spacing:.04em;color:var(--gold);text-transform:uppercase}
+    .footer-credit{font-size:12px;margin-top:8px}
+    .footer-credit strong{color:var(--white);font-weight:800}
+    .footer-aside{font-size:11px;color:#D1CCBE;text-align:right}
+    .footer-aside a{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold)}
+    .footer-aside a:hover{color:white}
+
+    @media(max-width:1050px){
+      .hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(280px,.9fr)}
+      .steps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .step{min-height:175px}
+    }
+    @media(max-width:860px){
+      .shell{padding-left:20px;padding-right:20px}
+      .hero-grid{grid-template-columns:1fr;gap:0}
+      .hero-copy{padding-bottom:18px}
+      .hero-art{padding:2px 0 22px;min-height:120px}
+      .hero-tile{min-height:112px}
+      .layout{grid-template-columns:1fr}
+      .results{position:static}
+      .steps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .step{min-height:155px}
+    }
+    @media(max-width:520px){
+      .shell{padding-left:15px;padding-right:15px}
+      .topbar-inner{min-height:55px}
+      .site-identity strong{font-size:17px}
+      .nav-link{font-size:10px}
+      .hero-copy{padding:26px 0 17px}
+      h1{font-size:49px;margin:0 0 10px}
+      .hero p{font-size:13px;line-height:1.7}
+      .hero-art{gap:5px;padding:3px 0 18px}
+      .hero-tile{min-height:105px;padding:11px 9px}
+      .tile-top{font-size:8px}
+      .tile-value{font-size:29px}
+      .tile-unit{font-size:9px}
+      main{padding-top:17px}
+      .panel-heading,.panel-body,.results-top,.results-body{padding-left:16px;padding-right:16px}
+      .input-table,.input-table tbody{display:block;width:100%}
+      .input-table thead{display:none}
+      .input-table tr{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:5px 12px;border-top:1px solid var(--border);padding:9px 0}
+      .input-table tr:first-child{border-top:0}
+      .input-table td{display:block;border:0;padding:0!important;min-width:0!important}
+      .input-table td:first-child{grid-column:1/-1}
+      .input-table td:nth-child(2){grid-column:1}
+      .input-table td:nth-child(3){grid-column:2;white-space:normal}
+      .input-table .field{max-width:none}
+      .input-table .unit-select{max-width:none}
+      .input-table .name{font-size:12px}
+      .input-table .help{font-size:10px;margin-top:3px}
+      .advanced-grid{grid-template-columns:1fr}
+      .secondary-grid{grid-template-columns:1fr 1fr}
+      .steps-grid{grid-template-columns:1fr}
+      .step{min-height:0;flex-direction:row;gap:14px;align-items:flex-start;padding:14px}
+      .step-number{min-width:34px}
+      .protocol .panel-body,.reference .panel-body{padding:21px 16px}
+      .footer-inner{align-items:flex-start;flex-direction:column}
+      .footer-aside{text-align:left}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+    @media print{
+      @page{margin:12mm}
+      body{background:white!important;color:var(--charcoal);font-size:10px}
+      .topbar,.hero-art,.nav-link,.button-row,.advanced,.reference,.edit-note{display:none!important}
+      .hero{background:var(--charcoal)!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .hero-copy{padding:17px 0!important}
+      h1{font-size:37px}
+      .hero p{font-size:11px}
+      main{padding:12px 0}
+      .shell{max-width:none;padding:0 12px}
+      .layout{grid-template-columns:1fr 1fr;gap:12px}
+      .results{position:static}
+      .panel,.protocol{break-inside:avoid}
+      .panel-heading,.panel-body,.results-top,.results-body{padding:12px}
+      .input-table td{padding:5px 3px}
+      .field,.unit-select{background:transparent;border:0;padding:0;max-width:100px}
+      .help{font-size:8px}
+      .metric .value{font-size:22px}
+      .protocol{margin-top:12px}
+      .steps-grid{grid-template-columns:repeat(5,1fr)}
+      .step{min-height:115px;padding:8px;display:block}
+      .step-number{font-size:19px}
+      .step p{font-size:9px}
+      .author-footer{background:var(--charcoal)!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="shell topbar-inner">
+      <a class="site-identity" href="#top" aria-label="Proteomics Lab Tools — TMT Calculator home">
+        <span><strong>Proteomics Lab Tools</strong></span>
+      </a>
+      <a class="nav-link" href="https://kathiralagesan.github.io/silambu/" target="_blank" rel="noopener noreferrer">SILAMBU <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <header id="top" class="hero">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <h1>TMT <span class="accent-word">Calculator</span></h1>
+        <p>Adjust peptide amount, TMT stock, solvent composition, and quench conditions. Reagent volumes update instantly for a dried peptide sample.</p>
+      </div>
+      <div class="hero-art" aria-label="Live labeling targets">
+        <div class="hero-tile"><span class="tile-top">01 / Peptide input</span><div class="tile-bottom"><span class="tile-value" id="heroMass">10</span><span class="tile-unit">µg</span></div></div>
+        <div class="hero-tile"><span class="tile-top">02 / Target TMT</span><div class="tile-bottom"><span class="tile-value" id="heroTMT">13</span><span class="tile-unit">mM</span></div></div>
+        <div class="hero-tile"><span class="tile-top">03 / ACN</span><div class="tile-bottom"><span class="tile-value" id="heroACN">45</span><span class="tile-unit">% (v/v)</span></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="layout">
+      <section class="panel" aria-labelledby="input-title">
+        <div class="panel-heading"><h2 id="input-title"><span class="section-num">01</span> Input parameters</h2><p>Edit every field. The unit of the TMT stock can be switched between mM and µg/µL.</p></div>
+        <div class="panel-body">
+          <table class="input-table"><thead><tr><th>Parameter</th><th>Value</th><th>Unit</th></tr></thead><tbody>
+            <tr><td><label class="name" for="peptideMass">Dried peptide amount</label><span class="help">Starting peptide amount (estimate if not quantified)</span></td><td><input class="field" id="peptideMass" type="number" min="0.001" step="any" value="10" inputmode="decimal" /></td><td class="unit">µg</td></tr>
+            <tr><td><label class="name" for="peptideConc">Desired peptide concentration in reaction</label><span class="help">Final labeling-reaction concentration, not a stock concentration</span></td><td><input class="field" id="peptideConc" type="number" min="0.001" step="any" value="1" inputmode="decimal" /></td><td class="unit">µg/µL</td></tr>
+            <tr><td><label class="name" for="tmtStock">TMT stock concentration</label><span class="help">Default from 0.8 mg TMT in 41 µL anhydrous ACN</span></td><td><input class="field" id="tmtStock" type="number" min="0.001" step="any" value="19.5122" inputmode="decimal" /></td><td class="unit" id="stockUnitDisplay">µg/µL</td></tr>
+            <tr><td><label class="name" for="tmtUnit">TMT stock concentration unit</label><span class="help">10 µg/µL ≈ 29.21 mM using MW 342.4 g/mol</span></td><td><select class="unit-select" id="tmtUnit" aria-label="TMT stock concentration unit"><option value="ug">µg/µL</option><option value="mm">mM</option></select></td><td class="unit">Choose unit</td></tr>
+            <tr><td><label class="name" for="targetTMT">Target final TMT concentration</label><span class="help">Concentration during labeling, before quenching</span></td><td><input class="field" id="targetTMT" type="number" min="0.001" step="any" value="13" inputmode="decimal" /></td><td class="unit">mM</td></tr>
+            <tr><td><label class="name" for="targetACN">Target acetonitrile in labeling</label><span class="help">Percentage of total reaction volume before quenching</span></td><td><input class="field" id="targetACN" type="number" min="0" max="100" step="any" value="45" inputmode="decimal" /></td><td class="unit">% (v/v)</td></tr>
+            <tr><td><label class="name" for="hydroxyStock">Hydroxylamine working solution</label><span class="help">Concentration of the quenching solution you add</span></td><td><input class="field" id="hydroxyStock" type="number" min="0.001" max="100" step="any" value="5" inputmode="decimal" /></td><td class="unit">% (v/v)</td></tr>
+            <tr><td><label class="name" for="hydroxyFinal">Hydroxylamine final concentration</label><span class="help">Target final concentration after the quench is added</span></td><td><input class="field" id="hydroxyFinal" type="number" min="0" max="100" step="any" value="0.5" inputmode="decimal" /></td><td class="unit">% (v/v)</td></tr>
+          </tbody></table>
+          <div class="muted-card">
+            <h3>TMT vial → stock calculator</h3>
+            <div class="prep-row">
+              <div><label class="mini-label" for="vialMass">TMT in vial (mg)</label><input class="field" id="vialMass" type="number" min="0.001" step="any" value="0.8" /></div>
+              <div><label class="mini-label" for="vialACN">Added ACN (µL)</label><input class="field" id="vialACN" type="number" min="0.001" step="any" value="41" /></div>
+            </div>
+            <div class="prep-output">Calculated stock: <strong id="prepUg">19.51 µg/µL</strong> &nbsp;·&nbsp; <strong id="prepMm">56.99 mM</strong></div>
+            <div class="button-row"><button class="btn primary" id="useStock" type="button">Use this stock concentration</button></div>
+          </div>
+          <div class="advanced"><details><summary>Advanced calculation settings</summary><div class="advanced-grid">
+            <div><label class="mini-label" for="factor">TMT conversion factor (mM per µg/µL)</label><input class="field" id="factor" type="number" min="0.001" step="any" value="2.92056075" /><div class="help">TMT10 reagent MW 342.4 g/mol: 10 µg/µL ≈ 29.21 mM. Edit for another reagent.</div></div>
+            <div><label class="mini-label" for="stockACN">ACN in TMT stock (%)</label><input class="field" id="stockACN" type="number" min="0" max="100" step="any" value="100" /><div class="help">Default: reagent dissolved in anhydrous ACN.</div></div>
+            <div><label class="mini-label" for="bufferType">Aqueous labeling buffer</label><select id="bufferType" class="unit-select"><option value="TEAB">TEAB</option><option value="HEPES">HEPES</option></select></div>
+            <div><label class="mini-label" for="bufferConc">Buffer stock concentration (mM)</label><input id="bufferConc" class="field" type="number" min="0.001" step="any" value="100" /></div>
+            <div><label class="mini-label" for="bufferPH">Labeling buffer pH</label><input id="bufferPH" class="field" type="number" min="0" max="14" step="any" value="8.5" /></div>
+            <div><label class="mini-label" for="labelMinutes">Labeling time (minutes)</label><input id="labelMinutes" class="field" type="number" min="1" step="any" value="60" /></div>
+            <div><label class="mini-label" for="quenchMinutes">Quenching time (minutes)</label><input id="quenchMinutes" class="field" type="number" min="1" step="any" value="15" /></div>
+          </div></details></div>
+          <div class="button-row"><button class="btn" id="reset" type="button">↺ Reset defaults</button><button class="btn dark" id="copy" type="button">⧉ Copy protocol</button><button class="btn" id="print" type="button">⎙ Print / Save PDF</button></div>
+          <p class="edit-note" id="saveInfo">Settings are saved in this browser when available.</p>
+        </div>
+      </section>
+
+      <section class="panel results" aria-labelledby="result-title" aria-live="polite">
+        <div class="results-top"><h2 id="result-title"><span class="section-num">02</span> Calculated recipe</h2><p>Per TMT channel · peptide digest initially dried · volume feasibility only</p>
+          <div id="status" class="status">Volumes feasible</div>
+          <div class="metric"><div><span class="label">Labeling volume</span><div class="value"><span id="vTotal">10.00</span> <small>µL</small></div></div><div><span class="label">Quench volume</span><div class="value"><span id="vQuench">1.11</span> <small>µL</small></div></div></div>
+        </div>
+        <div class="results-body">
+          <div class="subhead"><h3>Mix these for labeling</h3><span>Before hydroxylamine</span></div>
+          <div id="emptyState" role="alert"></div>
+          <div id="recipeData">
+            <table class="volume-table"><tbody>
+              <tr><td>Dried peptide digest</td><td id="outMass">10.00 µg</td></tr>
+              <tr><td><span data-fill="bufferLabel">100 mM TEAB (pH 8.5)</span> / aqueous buffer</td><td id="vBuffer">5.50 µL</td></tr>
+              <tr><td>TMT stock solution</td><td id="vTMT">2.28 µL</td></tr>
+              <tr><td>Additional anhydrous ACN</td><td id="vACN">2.22 µL</td></tr>
+              <tr class="highlight"><td>Total labeling reaction</td><td id="vReaction">10.00 µL</td></tr>
+              <tr class="quench"><td>Then add hydroxylamine working solution</td><td id="vHydroxy">1.11 µL</td></tr>
+              <tr class="highlight"><td>Volume after quenching</td><td id="vAfter">11.11 µL</td></tr>
+            </tbody></table>
+            <div class="secondary-grid"><div><span class="s-label">TMT used</span><strong id="tmtUsed">44.51 µg</strong></div><div><span class="s-label">TMT : peptide</span><strong id="ratio">4.45 : 1</strong></div><div><span class="s-label">Stock (converted)</span><strong id="stockMm">56.99 mM</strong></div></div>
+            <div id="warnings" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel protocol" aria-labelledby="protocol-title"><div class="panel-body">
+      <h2 id="protocol-title"><span class="section-num">03</span> Ready-to-use workflow</h2>
+      <div class="steps-grid"><div class="step"><div class="step-number">01</div><p>Resuspend <strong><span data-fill="mass">10.00 µg</span> dried peptides</strong> in <strong><span data-fill="buffer">5.50 µL</span> of <span data-fill="bufferLabel">100 mM TEAB (pH 8.5)</span></strong>.</p></div>
+      <div class="step"><div class="step-number">02</div><p>Add <strong><span data-fill="tmt">2.28 µL</span> TMT stock</strong>, followed by <strong><span data-fill="acn">2.22 µL</span> anhydrous ACN</strong>. Mix gently. Total: <strong><span data-fill="total">10.00 µL</span></strong>.</p></div>
+      <div class="step"><div class="step-number">03</div><p>Incubate at room temperature for <strong><span data-fill="labelMinutes">60</span> minutes</strong>.</p></div>
+      <div class="step"><div class="step-number">04</div><p>Quench with <strong><span data-fill="quench">1.11 µL</span> of <span data-fill="hydroxyStock">5</span>% hydroxylamine</strong>; incubate for <strong><span data-fill="quenchMinutes">15</span> minutes</strong> at room temperature.</p></div>
+      <div class="step"><div class="step-number">05</div><p>Pool differently labeled channels as appropriate, SpeedVac dry, perform R2 StageTip cleanup, and prepare for LC–MS/MS.</p></div></div>
+      <p class="footer-note">Default 60-minute labeling and 15-minute quench are based on your supplied method. Labeling concentrations apply <strong>before</strong> adding hydroxylamine. The quench calculator accounts for dilution by the added quench volume.</p>
+    </div></section>
+
+    <section class="panel reference"><div class="panel-body">
+      <h3>References & calculation notes</h3>
+      <a href="https://doi.org/10.1016/j.jprot.2025.105576" target="_blank" rel="noopener noreferrer">Martins et al. (2026) — Opt-TMT: an optimized and scaled-down TMT labeling strategy ↗</a>
+      <p class="ref-explainer">The Opt-TMT study tested limited peptide inputs (6–15 µg per channel) and describes labeling with approximately 12–13 mM TMT. Your supplied methods text provides the 1–4 µg/µL peptides, ~45% ACN, 0.5% hydroxylamine and 15-minute quench used as the defaults here. Full-text procedural details were not independently accessible for this check.</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6601210/" target="_blank" rel="noopener noreferrer">Zecha et al. (2019) — TMT Labeling for the Masses (open access) ↗</a>
+      <p class="ref-explainer">Zecha et al. show the importance of TMT and peptide concentrations. At a 1:1 TMT:peptide ratio, they recommend ≥10 mM TMT and ≥2 µg/µL peptides; for inputs below 50 µg they discuss ~5 mM TMT, ~1 µg/µL peptides and a higher reagent:peptide ratio. Their studied conditions are <strong>not identical</strong> to this calculator's defaults.</p>
+      <a href="https://www.uib.no/sites/w3.uib.no/files/attachments/tmt-labelling_0.pdf" target="_blank" rel="noopener noreferrer">University of Bergen Proteomics Unit — TMT / TMTpro labeling guide (PDF) ↗</a>
+      <p class="ref-explainer">Confirms 0.8 mg TMT10 dissolved in 41 µL anhydrous ACN gives ~19.5 µg/µL, ~57.0 mM using molecular weight 342.4 g/mol.</p>
+      <p class="scientific-note"><strong>Protocol-check note:</strong> These are arithmetic preparation volumes, not a prediction of labeling efficiency. Quantify recovered peptide where possible, check sample pH and labeling efficiency, and ensure digestion contaminants such as primary-amine-containing buffers have been removed. The product is provided as a research planning aid.</p>
+      <p class="footer-note"><strong>Equations:</strong> labeling volume = peptide mass ÷ desired peptide concentration; TMT volume = target TMT (mM) × labeling volume ÷ TMT stock (mM); total ACN volume = target ACN fraction × labeling volume; added ACN = total ACN − ACN contributed by stock; TEAB volume = labeling volume − TMT stock volume − added ACN. Quench volume = labeling volume × final hydroxylamine % ÷ (working hydroxylamine % − final hydroxylamine %).</p>
+      <p class="footer-note"><strong>Important:</strong> Starting protein mass does not equal recovered peptide mass. For low-input work, volume calculations should be checked against sample recovery and labeling efficiency. This site stores settings locally in your browser when permitted; it makes no network requests for calculations.</p>
+    </div></section>
+  </main>
+  <footer class="author-footer">
+    <div class="shell footer-inner">
+      <div><span class="footer-kicker">Proteomics Lab Tools</span><div class="footer-credit">TMT Calculator · Created by <strong>Kathirvel Alagesan</strong></div></div>
+      <div class="footer-aside">Companion platform: <a href="https://kathiralagesan.github.io/silambu/" target="_blank" rel="noopener noreferrer">SILAMBU ↗</a></div>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    'use strict';
+    const defaults = { peptideMass:10, peptideConc:1, tmtStock:19.51219512, tmtUnit:'ug', targetTMT:13, targetACN:45, hydroxyStock:5, hydroxyFinal:0.5, vialMass:0.8, vialACN:41, factor:2.92056075, stockACN:100, bufferType:'TEAB', bufferConc:100, bufferPH:8.5, labelMinutes:60, quenchMinutes:15 };
+    const ids = Object.keys(defaults);
+    const $ = id => document.getElementById(id);
+    const val = id => Number($(id).value);
+    const n2 = n => Number.isFinite(n) ? n.toFixed(2) : '—';
+    const nPrecise = n => Number.isFinite(n) ? Number(n.toFixed(5)).toString() : '—';
+    const numberOrZero = n => Math.abs(n) < 1e-10 ? 0 : n;
+    let mostRecent = null;
+    function store(){try {localStorage.setItem('tmt-calculator-v3', JSON.stringify(Object.fromEntries(ids.map(id => [id, $(id).value]))));} catch(e){$('saveInfo').textContent='This browser did not allow settings to be saved.';}}
+    function restore(){ try{ const raw=localStorage.getItem('tmt-calculator-v3'); if (!raw) return; const previous=JSON.parse(raw); for (const id of ids){if(previous[id] !== undefined && previous[id] !== null) $(id).value=previous[id];} } catch(e){} }
+    function setTxt(id, text){ $(id).textContent = text; }
+    function note(text, kind='warn') {
+      const el=document.createElement('div'); el.className='alert'+(kind==='bad'?' bad':kind==='good'?' good':'');
+      const mark=document.createElement('span'); mark.className='mark';mark.textContent=kind==='bad'?'!':kind==='good'?'✓':'!';
+      const body=document.createElement('span');body.textContent=text; el.append(mark,body); $('warnings').appendChild(el);
+    }
+    function fill(name, text){document.querySelectorAll('[data-fill="'+name+'"]').forEach(node => node.textContent = text);}
+    function calculate(){
+      $('warnings').replaceChildren();
+      const inputs=Object.fromEntries(ids.filter(id=>!['tmtUnit','bufferType'].includes(id)).map(id=>[id,val(id)]));
+      const unit=$('tmtUnit').value;
+      setTxt('stockUnitDisplay',unit==='ug'?'µg/µL':'mM');
+      for (const [key,target] of [['peptideMass','heroMass'],['targetTMT','heroTMT'],['targetACN','heroACN']]) {
+        const x=inputs[key]; setTxt(target, Number.isFinite(x) && x>=0 ? nPrecise(x) : '—');
+      }
+      const invalid=[];
+      ['peptideMass','peptideConc','tmtStock','targetTMT','hydroxyStock','factor','bufferConc','labelMinutes','quenchMinutes'].forEach(id => { if (!Number.isFinite(inputs[id]) || inputs[id]<=0) invalid.push(id); });
+      if(!Number.isFinite(inputs.hydroxyFinal) || inputs.hydroxyFinal<=0 || inputs.hydroxyFinal>=inputs.hydroxyStock) invalid.push('hydroxyFinal');
+      for(const id of ['targetACN','stockACN']) if(!Number.isFinite(inputs[id]) || inputs[id]<0 || inputs[id]>100) invalid.push(id);
+      if (!Number.isFinite(inputs.bufferPH) || inputs.bufferPH<0 || inputs.bufferPH>14) invalid.push('bufferPH');
+      const prepMass=inputs.vialMass, prepACN=inputs.vialACN;
+      if(Number.isFinite(prepMass)&&Number.isFinite(prepACN)&&prepMass>0&&prepACN>0&&inputs.factor>0){
+        const pu=1000*prepMass/prepACN;setTxt('prepUg',`${n2(pu)} µg/µL`);setTxt('prepMm',`${n2(pu*inputs.factor)} mM`);
+      } else { setTxt('prepUg','Enter valid values');setTxt('prepMm','— mM'); }
+      let error='';
+      if (invalid.length) error='Enter valid positive concentrations and masses; percentages must be between 0 and 100, and hydroxylamine stock must be greater than the final target.';
+      const vTotal= inputs.peptideMass/inputs.peptideConc;
+      const stockMm=unit==='mm' ? inputs.tmtStock : inputs.tmtStock*inputs.factor;
+      const stockUg=unit==='ug' ? inputs.tmtStock : inputs.tmtStock/inputs.factor;
+      const vTMT=vTotal*inputs.targetTMT/stockMm;
+      const targetAcNvol=vTotal*inputs.targetACN/100;
+      const vACN=numberOrZero(targetAcNvol-vTMT*inputs.stockACN/100);
+      const vBuffer=numberOrZero(vTotal-vTMT-vACN);
+      const vQuench=vTotal*inputs.hydroxyFinal/(inputs.hydroxyStock-inputs.hydroxyFinal);
+      const vAfter=vTotal+vQuench;
+      const tmtMass=stockUg*vTMT;
+      if (!error && ![vTotal,stockMm,vTMT,vACN,vBuffer,vQuench,vAfter].every(Number.isFinite)) error='Could not calculate a valid solution. Check the values.';
+      if (!error && vTMT>vTotal+1e-9) error='The requested TMT concentration requires more stock than the entire labeling volume. Use more concentrated TMT stock, reduce the target TMT concentration, or adjust peptide concentration.';
+      if (!error && vACN< -1e-9) error='TMT stock alone supplies more ACN than your target. Increase target ACN, use a stronger TMT stock, or change the stock solvent composition.';
+      if (!error && vBuffer < -1e-9) error='Not enough space in the total labeling volume for both the TMT stock and target ACN. Increase TMT stock strength or change the targets.';
+      if (!error && vTotal<=0) error='Total labeling volume must be positive.';
+      setTxt('vTotal',error?'—':n2(vTotal));setTxt('vQuench',error?'—':n2(vQuench));
+      $('status').textContent=error?'Check parameters':'Volumes feasible';$('status').classList.toggle('bad',!!error);
+      $('emptyState').style.display=error?'block':'none';$('emptyState').textContent=error;
+      $('recipeData').style.display=error?'none':'block';
+      if(error){mostRecent=null; fill('mass','— µg');fill('buffer','— µL');fill('tmt','— µL');fill('acn','— µL');fill('total','— µL');fill('quench','— µL');fill('hydroxyStock',nPrecise(inputs.hydroxyStock));return;}
+      const bufferLabel=`${nPrecise(inputs.bufferConc)} mM ${$('bufferType').value} (pH ${nPrecise(inputs.bufferPH)})`;
+      fill('bufferLabel', bufferLabel);fill('labelMinutes',nPrecise(inputs.labelMinutes));fill('quenchMinutes',nPrecise(inputs.quenchMinutes));
+      setTxt('outMass',`${n2(inputs.peptideMass)} µg`);
+      setTxt('vBuffer',`${n2(vBuffer)} µL`);setTxt('vTMT',`${n2(vTMT)} µL`);setTxt('vACN',`${n2(vACN)} µL`);
+      setTxt('vReaction',`${n2(vTotal)} µL`);setTxt('vHydroxy',`${n2(vQuench)} µL`);setTxt('vAfter',`${n2(vAfter)} µL`);
+      setTxt('tmtUsed',`${n2(tmtMass)} µg`);setTxt('ratio',`${n2(tmtMass/inputs.peptideMass)} : 1`);setTxt('stockMm',`${n2(stockMm)} mM`);
+      fill('mass',`${n2(inputs.peptideMass)} µg`);fill('buffer',`${n2(vBuffer)} µL`);fill('tmt',`${n2(vTMT)} µL`);fill('acn',`${n2(vACN)} µL`);fill('total',`${n2(vTotal)} µL`);fill('quench',`${n2(vQuench)} µL`);fill('hydroxyStock',nPrecise(inputs.hydroxyStock));
+      if (vTMT<0.5 && vTMT>0) note(`TMT stock volume is ${n2(vTMT)} µL (< 0.5 µL). Consider dilution or increasing the reaction volume for pipetting accuracy.`);
+      if (vACN>0 && vACN<0.5) note(`Additional ACN volume is ${n2(vACN)} µL (< 0.5 µL). Consider a more pipettable reaction scale.`);
+      if (vBuffer>0 && vBuffer<0.5) note(`TEAB volume is ${n2(vBuffer)} µL (< 0.5 µL). Consider a more pipettable scale.`);
+      if (vQuench<0.5) note(`Quench volume is ${n2(vQuench)} µL (< 0.5 µL). Prepare an appropriately diluted hydroxylamine working solution.`);
+      if (inputs.peptideConc<1 || inputs.peptideConc>4) note(`Peptide concentration ${nPrecise(inputs.peptideConc)} µg/µL is outside the 1–4 µg/µL range in your supplied Opt-TMT-style method.`);
+      if (inputs.peptideMass<6 || inputs.peptideMass>15) note(`Peptide amount ${nPrecise(inputs.peptideMass)} µg is outside the 6–15 µg/channel range highlighted in Martins et al.'s Opt-TMT study. Scale-up or smaller-input efficiency is not established by that result.`);
+      if (inputs.bufferPH<8 || inputs.bufferPH>8.8) note(`Buffer pH ${nPrecise(inputs.bufferPH)} differs from the pH 8–8.5 region commonly used for NHS-ester TMT labeling; verify suitability.`);
+      if (inputs.peptideConc<2) note('The Zecha 1:1 reagent:peptide recommendation uses ≥2 µg/µL peptide; this is a different low-input condition.', 'good');
+      if (Math.abs(inputs.targetACN-45)>15) note(`ACN target of ${nPrecise(inputs.targetACN)}% differs substantially from the ~45% in your supplied method; verify experimental suitability.`);
+      mostRecent={inputs,unit,stockMm,stockUg,vTotal,vBuffer,vTMT,vACN,vQuench,vAfter,tmtMass,bufferLabel};
+    }
+    function fullProtocol(){
+      if(!mostRecent) return 'No valid recipe is available. Check the calculator inputs.';
+      const x=mostRecent,i=x.inputs;
+      return `TMT CALCULATOR — TMT10-PLEX LABELING — PER CHANNEL\n\nINPUTS\nPeptide mass: ${nPrecise(i.peptideMass)} µg (dry)\nFinal peptide concentration: ${nPrecise(i.peptideConc)} µg/µL\nTMT stock concentration: ${nPrecise(i.tmtStock)} ${x.unit==='mm'?'mM':'µg/µL'} (${n2(x.stockMm)} mM)\nTarget TMT: ${nPrecise(i.targetTMT)} mM\nTarget ACN: ${nPrecise(i.targetACN)}% v/v\nHydroxylamine: ${nPrecise(i.hydroxyStock)}% working; ${nPrecise(i.hydroxyFinal)}% final\n\nVOLUMES\nDried peptides: ${n2(i.peptideMass)} µg\n${x.bufferLabel}: ${n2(x.vBuffer)} µL\nTMT stock: ${n2(x.vTMT)} µL\nAdditional anhydrous ACN: ${n2(x.vACN)} µL\nTotal labeling volume: ${n2(x.vTotal)} µL\nQuench with ${n2(x.vQuench)} µL of ${nPrecise(i.hydroxyStock)}% hydroxylamine\nFinal volume after quench: ${n2(x.vAfter)} µL\nTMT reagent used: ${n2(x.tmtMass)} µg\n\nPROCEDURE\n1. Resuspend dried peptides in ${x.bufferLabel}.\n2. Add TMT stock and additional ACN; mix gently.\n3. Label for ${nPrecise(i.labelMinutes)} min at room temperature.\n4. Quench with hydroxylamine for ${nPrecise(i.quenchMinutes)} min at room temperature.\n5. Pool channels as applicable, dry, desalt with R2 StageTips and prepare for LC-MS/MS.\n\nNOTE: 10 µg protein input is not necessarily 10 µg recovered peptide.`;
+    }
+    let lastUnit=$('tmtUnit').value;
+    ids.forEach(id => { if(id==='tmtUnit') return; $(id).addEventListener('input',()=>{calculate();store();});$(id).addEventListener('change',()=>{calculate();store();}); });
+    $('tmtUnit').addEventListener('change',()=>{
+      const next=$('tmtUnit').value, f=val('factor'), raw=val('tmtStock');
+      if(next!==lastUnit && f>0 && raw>0) $('tmtStock').value=nPrecise(next==='mm'?raw*f:raw/f);
+      lastUnit=next; calculate();store();
+    });
+    $('useStock').addEventListener('click',()=>{const mg=val('vialMass'),acn=val('vialACN'); if(!(mg>0&&acn>0&&val('factor')>0)){alert('Enter positive vial mass, ACN volume, and conversion factor.');return;} const ug=1000*mg/acn; $('tmtStock').value = $('tmtUnit').value==='ug' ? nPrecise(ug) : nPrecise(ug*val('factor')); calculate();store();});
+    $('reset').addEventListener('click',()=>{Object.entries(defaults).forEach(([id,value])=>$(id).value=value);lastUnit=defaults.tmtUnit;calculate();store();});
+    $('print').addEventListener('click',()=>window.print());
+    $('copy').addEventListener('click',async()=>{const button=$('copy'),str=fullProtocol();try{await navigator.clipboard.writeText(str);button.textContent='✓ Copied';setTimeout(()=>button.textContent='⧉ Copy protocol',1800);}catch(e){const node=document.createElement('textarea');node.value=str;node.style.cssText='position:fixed;top:-9999px';document.body.appendChild(node);node.select();try{document.execCommand('copy');button.textContent='✓ Copied';setTimeout(()=>button.textContent='⧉ Copy protocol',1800);}catch(e2){alert('Clipboard unavailable. Please use Print / Save PDF.');}node.remove();}});
+    restore();lastUnit=$('tmtUnit').value;calculate();
+  })();
+  </script>
+</body>
+</html>
