@@ -13,15 +13,6 @@ Enter the dried-peptide amount, desired peptide concentration, TMT stock strengt
 
 Download `index.html` and open it in a modern browser. Calculations work without an internet connection. The **Oswald** and **Inter** web fonts are loaded from Google Fonts when a connection is available; offline, the layout uses system fallbacks.
 
-## Publish on GitHub Pages
-
-1. Create a GitHub repository, for example `tmt-calculator`.
-2. Upload `index.html` to the root of the repository (you can also upload this `README.md`).
-3. Navigate to **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
-4. Choose **main** and **/(root)**, then save.
-5. Once GitHub Pages finishes deploying, visit `https://YOUR-USERNAME.github.io/tmt-calculator/`.
-
-No build process, JavaScript dependencies or frameworks are required.
 
 ## Editable parameters
 
@@ -70,9 +61,5 @@ Use concentrations as fractions (e.g. 45% = 0.45) where applicable. TMT10 mass-c
 ## Scientific notes
 
 This is a **reagent-volume planning tool**, not a guarantee of labeling efficiency. Starting protein input may differ from the recovered peptide mass. Check labeling efficiency, sample pH, digestion reagents, and compatible solvents. The reference panel in the HTML page identifies the distinct Opt-TMT-style and Zecha et al. labeling conditions; the defaults should not be presented as a single exact reproduction of both studies.
-
-## Design
-
-Compact, flat color-block layout using the palette `#E9DFCF`, `#242726`, `#5A635C`, `#A44B37`, `#C6A267` and `#535A7A`. **Oswald** headings and **Inter** body text, with font fallbacks. Inspired by the design language of [SILAMBU](https://kathiralagesan.github.io/silambu/) without reproducing its page layout.
 
 Created by **Kathirvel Alagesan**.
